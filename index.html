@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Дальность связи</title>
+<style>
+* { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+html,body { background:#f0f4f8; color:#1a2540; font-family:ui-monospace,'SF Mono',Menlo,'Courier New',monospace; }
+body { max-width:480px; margin:0 auto; padding-bottom:40px; }
+
+.hdr { background:#fff; padding:18px 20px 14px; border-bottom:1px solid #e2e8f0; }
+.hdr h1 { font-size:19px; font-weight:800; color:#0f172a; }
+.hdr p  { font-size:10px; color:#94a3b8; letter-spacing:.12em; margin-top:3px; }
+.chips  { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+.chip   { background:#f1f5f9; border:1.5px solid #e2e8f0; color:#64748b; border-radius:20px; padding:6px 15px; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit; }
+.chip.on { background:#0ea5e9; border-color:#0ea5e9; color:#fff; }
+
+.res { background:linear-gradient(135deg,#0f172a,#1e3a5f); padding:26px 20px 22px; text-align:center; }
+.res-lbl { font-size:10px; color:#64748b; letter-spacing:.2em; margin-bottom:8px; }
+.res-row { display:flex; align-items:baseline; justify-content:center; gap:8px; min-height:72px; }
+#rn { font-size:70px; font-weight:900; color:#fff; line-height:1; }
+#ru { font-size:24px; color:#38bdf8; font-weight:800; }
+#rsub { margin-top:6px; font-size:12px; color:#475569; }
+.pills { display:flex; justify-content:center; gap:8px; margin-top:16px; flex-wrap:wrap; }
+.pill  { background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.12); border-radius:10px; padding:8px 13px; }
+.pill span.l { font-size:9px; color:#64748b; letter-spacing:.1em; display:block; margin-bottom:3px; }
+.pill span.v { font-size:14px; font-weight:700; }
+
+.sls { background:#fff; margin-top:10px; }
+.sr  { padding:15px 20px 13px; border-bottom:1px solid #f1f5f9; }
+.st  { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+.sn  { font-size:13px; color:#64748b; }
+.sv  { font-size:18px; font-weight:700; }
+
+input[type=range] {
+  -webkit-appearance:none; appearance:none;
+  display:block; width:100%; height:5px; border-radius:5px;
+  outline:none; cursor:pointer; border:none;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance:none; appearance:none;
+  width:28px; height:28px; border-radius:50%;
+  border:3px solid #fff; box-shadow:0 2px 8px rgba(0,0,0,.28); cursor:pointer;
+}
+input[type=range]::-moz-range-thumb {
+  width:28px; height:28px; border-radius:50%;
+  border:3px solid #fff; box-shadow:0 2px 8px rgba(0,0,0,.28); cursor:pointer;
+}
+#sP::-webkit-slider-thumb { background:#16a34a; }
+#sT::-webkit-slider-thumb { background:#2563eb; }
+#sR::-webkit-slider-thumb { background:#7c3aed; }
+#sF::-webkit-slider-thumb { background:#ea580c; }
+#sX::-webkit-slider-thumb { background:#dc2626; }
+#sP::-moz-range-thumb { background:#16a34a; }
+#sT::-moz-range-thumb { background:#2563eb; }
+#sR::-moz-range-thumb { background:#7c3aed; }
+#sF::-moz-range-thumb { background:#ea580c; }
+#sX::-moz-range-thumb { background:#dc2626; }
+
+.sh { display:flex; justify-content:space-between; margin-top:6px; font-size:10px; color:#cbd5e1; }
+
+.sens { background:#fff; margin-top:10px; }
+.sh2  { padding:13px 20px 9px; font-size:10px; color:#94a3b8; letter-spacing:.18em; font-weight:600; border-bottom:1px solid #f1f5f9; }
+.srow { padding:13px 20px; border-bottom:1px solid #f1f5f9; display:flex; align-items:center; gap:12px; }
+.stxt { flex:1; }
+.sname { font-size:13px; color:#334155; font-weight:600; }
+.shint { font-size:10px; color:#94a3b8; margin-top:2px; }
+.srgt  { text-align:right; min-width:80px; }
+.spct  { font-size:20px; font-weight:800; }
+.ssub  { font-size:10px; color:#94a3b8; margin-top:1px; }
+.bw { width:38px; height:4px; background:#f1f5f9; border-radius:4px; flex-shrink:0; }
+.bf { height:100%; border-radius:4px; }
+
+.ft { background:#fff; margin-top:10px; padding:15px 20px; font-size:11px; color:#94a3b8; line-height:2; }
+.ft b { color:#475569; }
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <h1>Дальность связи</h1>
+  <p>ФОРМУЛА ФРИЙСА</p>
+  <div class="chips">
+    <button class="chip" id="pr-starlink">Starlink</button>
+    <button class="chip" id="pr-wifi">Wi-Fi 2.4</button>
+    <button class="chip" id="pr-lte">LTE 1.8</button>
+    <button class="chip on" id="pr-example">Пример</button>
+  </div>
+</div>
+
+<div class="res">
+  <div class="res-lbl">МАКСИМАЛЬНАЯ ДАЛЬНОСТЬ</div>
+  <div class="res-row"><span id="rn">29.8</span><span id="ru">м</span></div>
+  <div id="rsub">при P_rx = −50 дБм · 10.00 нВт</div>
+  <div class="pills">
+    <div class="pill"><span class="l">ЭИИМ</span><span class="v" id="pE" style="color:#4ade80">36.0 дБм</span></div>
+    <div class="pill"><span class="l">FSPL</span><span class="v" id="pF" style="color:#f87171">86.0 дБ</span></div>
+    <div class="pill"><span class="l">λ</span>   <span class="v" id="pL" style="color:#fb923c">1.88 см</span></div>
+  </div>
+</div>
+
+<div class="sls">
+  <div class="sr">
+    <div class="st"><span class="sn">Мощность Tx</span><span class="sv" id="vP" style="color:#16a34a">2.00 Вт</span></div>
+    <input type="range" id="sP" min="-3" max="4" step="0.01" value="0.301">
+    <div class="sh"><span>1 мВт</span><span>10 кВт</span></div>
+  </div>
+  <div class="sr">
+    <div class="st"><span class="sn">КУ антенны Tx</span><span class="sv" id="vT" style="color:#2563eb">3.0 дБи</span></div>
+    <input type="range" id="sT" min="0" max="60" step="0.5" value="3">
+    <div class="sh"><span>0 дБи</span><span>60 дБи</span></div>
+  </div>
+  <div class="sr">
+    <div class="st"><span class="sn">КУ антенны Rx</span><span class="sv" id="vR" style="color:#7c3aed">0.0 дБи</span></div>
+    <input type="range" id="sR" min="-1" max="60" step="0.5" value="0">
+    <div class="sh"><span>0 дБи</span><span>60 дБи</span></div>
+  </div>
+  <div class="sr">
+    <div class="st"><span class="sn">Частота</span><span class="sv" id="vF" style="color:#ea580c">16.00 ГГц</span></div>
+    <input type="range" id="sF" min="-1" max="2" step="0.01" value="1.204">
+    <div class="sh"><span>100 МГц</span><span>100 ГГц</span></div>
+  </div>
+  <div class="sr">
+    <div class="st"><span class="sn">Порог на Rx</span><span class="sv" id="vX" style="color:#dc2626">−50 дБм</span></div>
+    <input type="range" id="sX" min="-150" max="30" step="1" value="-50">
+    <div class="sh"><span>−150 дБм</span><span>+30 дБм</span></div>
+  </div>
+</div>
+
+<div class="sens">
+  <div class="sh2">ЧТО ДАЁТ БОЛЬШЕ ДАЛЬНОСТИ</div>
+  <div class="srow">
+    <div class="stxt"><div class="sname">Мощность ×2</div><div class="shint">удвоить P_tx</div></div>
+    <div class="srgt"><div class="spct" id="s0" style="color:#16a34a">+41.4%</div><div class="ssub">к дальности</div></div>
+    <div class="bw"><div class="bf" id="b0" style="width:21%;background:#16a34a"></div></div>
+  </div>
+  <div class="srow">
+    <div class="stxt"><div class="sname">КУ Tx +3 дБи</div><div class="shint">антенна Tx</div></div>
+    <div class="srgt"><div class="spct" id="s1" style="color:#16a34a">+41.3%</div><div class="ssub">к дальности</div></div>
+    <div class="bw"><div class="bf" id="b1" style="width:21%;background:#16a34a"></div></div>
+  </div>
+  <div class="srow">
+    <div class="stxt"><div class="sname">КУ Rx +3 дБи</div><div class="shint">антенна Rx</div></div>
+    <div class="srgt"><div class="spct" id="s2" style="color:#16a34a">+41.3%</div><div class="ssub">к дальности</div></div>
+    <div class="bw"><div class="bf" id="b2" style="width:21%;background:#16a34a"></div></div>
+  </div>
+  <div class="srow">
+    <div class="stxt"><div class="sname">Порог −10 дБм</div><div class="shint">лучше чувств.</div></div>
+    <div class="srgt"><div class="spct" id="s3" style="color:#16a34a">+216.2%</div><div class="ssub">к дальности</div></div>
+    <div class="bw"><div class="bf" id="b3" style="width:100%;background:#16a34a"></div></div>
+  </div>
+</div>
+
+<div class="ft">
+  <b>Формула:</b> R = c / (4πf) · 10^((ЭИИМ + Grx − Prx) / 20)<br>
+  <span id="fd">λ = 1.875 см · ЭИИМ = 36.0 дБм · f = 16.00 ГГц</span>
+</div>
+
+<script>
+(function() {
+  var C = 3e8, PI = Math.PI;
+
+  var CFG = {
+    sP: { color:'#16a34a', mn:-3,   mx:4,   vId:'vP' },
+    sT: { color:'#2563eb', mn:0,    mx:60,  vId:'vT' },
+    sR: { color:'#7c3aed', mn:-1,   mx:60,  vId:'vR' },
+    sF: { color:'#ea580c', mn:-1,   mx:2,   vId:'vF' },
+    sX: { color:'#dc2626', mn:-150, mx:30,  vId:'vX' }
+  };
+
+  var PRESETS = {
+    starlink: { sP: Math.log10(400),  sT:35, sR:36, sF:Math.log10(12.5), sX:-90  },
+    wifi:     { sP: Math.log10(0.1),  sT:3,  sR:3,  sF:Math.log10(2.4),  sX:-70  },
+    lte:      { sP: Math.log10(20),   sT:18, sR:0,  sF:Math.log10(1.8),  sX:-100 },
+    example:  { sP: Math.log10(2),    sT:3,  sR:0,  sF:Math.log10(16),   sX:-50  }
+  };
+
+  function g(id) { return document.getElementById(id); }
+
+  function setTrack(id, val) {
+    var c = CFG[id], pct = ((val - c.mn) / (c.mx - c.mn) * 100).toFixed(1);
+    g(id).style.background = 'linear-gradient(90deg,' + c.color + ' ' + pct + '%,#e2e8f0 ' + pct + '%)';
+  }
+
+  function calcR(Ptx, Gtx, Grx, f, tgt) {
+    var eirp = 10 * Math.log10(Ptx) + Gtx + 30;
+    return (C / (4 * PI * f * 1e9)) * Math.pow(10, (eirp + Grx - tgt) / 20);
+  }
+
+  function fmtD(m) {
+    if (m < 0.01)  return [(m * 1000).toFixed(2), 'мм'];
+    if (m < 1)     return [(m * 100).toFixed(2),  'см'];
+    if (m < 1000)  return [m.toFixed(1),           'м'];
+    if (m < 1e6)   return [(m / 1000).toFixed(2),  'км'];
+    return [(m / 1e6).toFixed(2), 'тыс.км'];
+  }
+
+  function fmtW(w) {
+    if (w >= 1000) return (w / 1000).toFixed(2) + ' кВт';
+    if (w >= 1)    return w.toFixed(3) + ' Вт';
+    if (w >= 1e-3) return (w * 1e3).toFixed(2) + ' мВт';
+    if (w >= 1e-6) return (w * 1e6).toFixed(2) + ' мкВт';
+    if (w >= 1e-9) return (w * 1e9).toFixed(2) + ' нВт';
+    return (w * 1e12).toFixed(2) + ' пВт';
+  }
+
+  function fmtFreq(f) { return f >= 1 ? f.toFixed(2) + ' ГГц' : (f * 1000).toFixed(0) + ' МГц'; }
+
+  function fmtPtx(w) {
+    if (w >= 1000) return (w / 1000).toFixed(1) + ' кВт';
+    if (w >= 1)    return w.toFixed(2) + ' Вт';
+    return (w * 1000).toFixed(0) + ' мВт';
+  }
+
+  function update() {
+    var ptxL = parseFloat(g('sP').value);
+    var gtx  = parseFloat(g('sT').value);
+    var grxR = parseFloat(g('sR').value);
+    var fL   = parseFloat(g('sF').value);
+    var tgt  = parseFloat(g('sX').value);
+
+    var Ptx    = Math.pow(10, ptxL);
+    var f      = Math.pow(10, fL);
+    var grxVal = Math.max(0, grxR);
+
+    // Обновить треки слайдеров
+    setTrack('sP', ptxL);
+    setTrack('sT', gtx);
+    setTrack('sR', grxR);
+    setTrack('sF', fL);
+    setTrack('sX', tgt);
+
+    // Обновить подписи
+    g('vP').textContent = fmtPtx(Ptx);
+    g('vT').textContent = gtx.toFixed(1) + ' дБи';
+    g('vR').textContent = grxVal.toFixed(1) + ' дБи';
+    g('vF').textContent = fmtFreq(f);
+    g('vX').textContent = tgt.toFixed(0) + ' дБм';
+
+    // Результат
+    var R = calcR(Ptx, gtx, grxVal, f, tgt);
+    var d = fmtD(R);
+    g('rn').textContent   = d[0];
+    g('ru').textContent   = d[1];
+    g('rsub').textContent = 'при P_rx = ' + tgt + ' дБм  ·  ' + fmtW(Math.pow(10, (tgt - 30) / 10));
+
+    // Пилюли
+    var eirp = 10 * Math.log10(Ptx) + gtx + 30;
+    var fspl = 20 * Math.log10((4 * PI * Math.max(R, 0.001) * f * 1e9) / C);
+    var lam  = C / (f * 1e9) * 100;
+    g('pE').textContent = eirp.toFixed(1) + ' дБм';
+    g('pF').textContent = fspl.toFixed(1) + ' дБ';
+    g('pL').textContent = lam.toFixed(2)  + ' см';
+
+    // Чувствительность
+    var base = Math.log10(Math.max(R, 1e-12));
+    var cases = [
+      calcR(Ptx * 2, gtx,       grxVal,     f, tgt),
+      calcR(Ptx,     gtx + 3,   grxVal,     f, tgt),
+      calcR(Ptx,     gtx,       grxVal + 3, f, tgt),
+      calcR(Ptx,     gtx,       grxVal,     f, tgt - 10)
+    ];
+    for (var i = 0; i < cases.length; i++) {
+      var dv  = (Math.pow(10, Math.log10(Math.max(cases[i], 1e-12)) - base) - 1) * 100;
+      var pos = dv >= 0;
+      var clr = pos ? '#16a34a' : '#dc2626';
+      g('s' + i).textContent = (pos ? '+' : '') + dv.toFixed(1) + '%';
+      g('s' + i).style.color = clr;
+      g('b' + i).style.width = Math.min(100, Math.abs(dv) / 200 * 100) + '%';
+      g('b' + i).style.background = clr;
+    }
+
+    g('fd').textContent = 'λ = ' + lam.toFixed(3) + ' см  ·  ЭИИМ = ' + eirp.toFixed(1) + ' дБм  ·  f = ' + f.toFixed(2) + ' ГГц';
+  }
+
+  function applyPreset(name) {
+    var p = PRESETS[name];
+    g('sP').value = p.sP;
+    g('sT').value = p.sT;
+    g('sR').value = p.sR;
+    g('sF').value = p.sF;
+    g('sX').value = p.sX;
+    var chips = document.querySelectorAll('.chip');
+    for (var i = 0; i < chips.length; i++) chips[i].classList.remove('on');
+    var btn = g('pr-' + name);
+    if (btn) btn.classList.add('on');
+    update();
+  }
+
+  function init() {
+    // Вешаем события на слайдеры через addEventListener
+    var ids = ['sP', 'sT', 'sR', 'sF', 'sX'];
+    for (var i = 0; i < ids.length; i++) {
+      (function(id) {
+        var el = g(id);
+        el.addEventListener('input',  update);
+        el.addEventListener('change', update); // для Safari/TG
+      })(ids[i]);
+    }
+
+    // Пресеты
+    var presetNames = ['starlink', 'wifi', 'lte', 'example'];
+    for (var j = 0; j < presetNames.length; j++) {
+      (function(name) {
+        var btn = g('pr-' + name);
+        if (btn) btn.addEventListener('click', function() { applyPreset(name); });
+      })(presetNames[j]);
+    }
+
+    // Первый рендер
+    update();
+  }
+
+  // Запуск
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
